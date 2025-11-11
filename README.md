@@ -44,4 +44,224 @@ Users can upload a dataset, ask questions in plain English, and instantly receiv
 ---
 
 ## 📂 File Structure
+[index.html](https://github.com/user-attachments/files/23471008/index.html)
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Analysis Using ChatGPT</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background-color: #f5f7fa;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: linear-gradient(90deg, #007bff, #00c6ff);
+      color: white;
+      padding: 30px 20px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    header h1 { margin: 0; font-size: 2em; }
+    .container {
+      max-width: 900px;
+      margin: 40px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    label { display: block; font-weight: bold; margin-bottom: 6px; color: #333; }
+    input[type="file"], input[type="text"] {
+      width: 100%; padding: 10px; border-radius: 8px;
+      border: 1px solid #ccc; margin-bottom: 15px; font-size: 1em;
+    }
+    button {
+      background-color: #007bff; color: white; border: none;
+      padding: 10px 20px; border-radius: 8px; font-size: 1em; cursor: pointer;
+    }
+    button:hover { background-color: #0056cc; }
+    .output-section {
+      margin-top: 30px; padding: 20px;
+      background: #f9fafb; border-radius: 10px; border: 1px solid #eee;
+    }
+    pre {
+      background: #282c34; color: #61dafb; padding: 15px;
+      border-radius: 8px; overflow-x: auto;
+    }
+    footer {
+      text-align: center; margin-top: 50px;
+      padding: 20px; background: #eaf1f8; color: #555;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📊 Data Analysis Using ChatGPT</h1>
+    <p>An AI-powered assistant for your data insights</p>
+  </header>
 
+  <div class="container">
+    <h2>Upload Your Dataset</h2>
+    <form id="dataForm">
+      <label for="apiKey">Enter Your OpenAI API Key:</label>
+      <input type="text" id="apiKey" placeholder="sk-..." required>
+
+      <label for="csvfile">Choose a CSV file:</label>
+      <input type="file" id="csvfile" accept=".csv" required>
+
+      <label for="question">Ask Your Question:</label>
+      <input type="text" id="question" placeholder="e.g. Show average sales by month" required>
+
+      <button type="submit">Analyze</button>
+    </form>
+
+    <div class="output-section" id="output" style="display:none;">
+      <h3>Generated Python Code:</h3>
+      <pre id="codeOutput"></pre>
+
+      <h3>Analysis Result:</h3>
+      <p id="resultOutput">Your insights will appear here...</p>
+    </div>
+  </div>
+
+  <footer>
+    <p>Created by Nandhis | Powered by OpenAI</p>
+  </footer>
+
+  <script>
+    document.getElementById('dataForm').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const apiKey = document.getElementById('apiKey').value.trim();
+      const csvFile = document.getElementById('csvfile').files[0];
+      const question = document.getElementById('question').value.trim();
+
+      if (!apiKey || !csvFile || !question) {
+        alert('Please fill all fields.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async function() {
+        const csvContent = reader.result;
+        const outputDiv = document.getElementById('output');
+        const codeBlock = document.getElementById('codeOutput');
+        const resultBlock = document.getElementById('resultOutput');
+
+        outputDiv.style.display = 'block';
+        codeBlock.textContent = 'Analyzing...';
+        resultBlock.textContent = '';
+
+        const prompt = `You are a data analyst. The following is a dataset in CSV format:\\n${csvContent.slice(0, 1000)}\\n\\nUser question: ${question}\\n\\n1. Write Python code (using pandas/matplotlib) to answer the question.\\n2. Explain what the code does and the expected insight.`;
+
+        try {
+          const response = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + apiKey
+            },
+            body: JSON.stringify({
+              model: 'gpt-4o-mini',
+              messages: [{ role: 'user', content: prompt }]
+            })
+          });
+
+          const data = await response.json();
+          if (data.choices && data.choices[0]) {
+            const reply = data.choices[0].message.content;
+            codeBlock.textContent = reply;
+            resultBlock.textContent = 'Response generated successfully. Review the code and explanation above.';
+          } else {
+            codeBlock.textContent = 'Error: No valid response received.';
+          }
+        } catch (err) {
+          codeBlock.textContent = `Error: ${err.message}`;
+        }
+      };
+      reader.readAsText(csvFile);
+    });
+  </script>
+</body>
+</html>
+
+---
+
+## ⚙️ Setup & Usage
+
+### 1️⃣ Get Your OpenAI API Key
+- Visit [https://platform.openai.com/api-keys](https://platform.openai.com/api-keys)
+- Log in or create an account
+- Click **“+ Create new secret key”**
+- Copy your key (starts with `sk-...`)
+
+### 2️⃣ Run Locally
+1. Download or clone the project files  
+2. Double-click `index.html` to open in your browser  
+3. Paste your OpenAI API key in the field  
+4. Upload a CSV file  
+5. Ask your question and view the generated code + explanation
+
+### 3️⃣ Host Online (Optional)
+You can deploy the project easily using:
+- **Netlify:** [https://app.netlify.com/drop](https://app.netlify.com/drop) (Drag-and-drop)
+- **GitHub Pages:** Upload your repository → Settings → Pages → Deploy from main branch
+
+---
+
+## 🧾 Sample Dataset
+
+Example: `sales_data.csv`
+
+[sales_data.csv](https://github.com/user-attachments/files/23471012/sales_data.csv)
+Month,Product,Revenue,Units_Sold
+January,Phone,25000,120
+January,Laptop,40000,80
+February,Phone,28000,140
+February,Laptop,42000,75
+March,Phone,35000,150
+March,Laptop,48000,90
+April,Phone,30000,130
+April,Laptop,47000,85
+May,Phone,36000,160
+May,Laptop,52000,95
+June,Phone,39000,170
+June,Laptop,55000,100
+
+---
+
+## 🧩 Example Questions
+
+- “Find the average revenue per product.”  
+- “Show a bar chart of total revenue by month.”  
+- “Which month had the highest sales performance?”  
+- “Compare laptop and phone revenue trends.”
+
+---
+
+## ⚠️ Notes & Limitations
+
+- You must enter your **own API key** each time you use the app  
+- ChatGPT generates **code only** — you’ll need Python to run it manually if you want real charts  
+- Don’t share your API key publicly  
+- Free OpenAI accounts may have usage limits or expire after some time
+
+---
+
+## 👨‍💻 Author
+
+**Developed by:** Nandhis  
+**Guided by:** [Your Teacher’s Name]  
+**Institution:** [Your College Name], Department of IT  
+
+---
+
+## 🏁 Conclusion
+
+This project demonstrates how AI can simplify and speed up **data analysis** by bridging the gap between human language and programming.  
+With ChatGPT, even beginners can explore datasets, generate meaningful insights, and understand the Python code behind data analysis.
+
+---
